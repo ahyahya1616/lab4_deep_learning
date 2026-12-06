@@ -1,103 +1,80 @@
-# Deep Learning Génératif — Auto-Encoder, VAE & DCGAN (Lab 4)
+<div align="center">
 
-<p align="left">
-  <img src="https://img.shields.io/badge/PyTorch-2.0%2B-EE4C2C?style=flat-square&logo=pytorch&logoColor=white" alt="PyTorch"/>
-  <img src="https://img.shields.io/badge/GPU-NVIDIA%20Tesla%20T4-76B900?style=flat-square&logo=nvidia&logoColor=white" alt="CUDA"/>
-  <img src="https://img.shields.io/badge/FSTT-Cycle%20Ing%C3%A9nieur%20LSI-0A66C2?style=flat-square" alt="FSTT LSI"/>
-</p>
+# Generative Deep Learning — AE, VAE & DCGAN
 
-| | |
-| :--- | :--- |
-| **Auteur** | **Yahya Ahmane** ([@ahyahya1616](https://github.com/ahyahya1616)) |
-| **Encadrant** | Pr. Lotfi ELAACHAK |
-| **Établissement** | Faculté des Sciences et Techniques de Tanger (FSTT) — Université Abdelmalek Essaadi |
-| **Filière / Module** | Cycle d'Ingénieur LSI — Deep Learning |
-| **Plateforme** | Google Colab (GPU NVIDIA Tesla T4, PyTorch / CUDA) |
+**Lab 4 · Cycle d'Ingénieur LSI · FSTT — Université Abdelmalek Essaadi**
 
----
+![PyTorch](https://img.shields.io/badge/PyTorch-2.0%2B-EE4C2C?style=for-the-badge&logo=pytorch&logoColor=white)
+![CUDA](https://img.shields.io/badge/GPU-Tesla%20T4-76B900?style=for-the-badge&logo=nvidia&logoColor=white)
+![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?style=for-the-badge&logo=python&logoColor=white)
 
-## Aperçu du projet
+**Réalisé par [Yahya Ahmane](https://github.com/ahyahya1616)** · Encadré par **Pr. Lotfi ELAACHAK**
 
-Ce dépôt regroupe l'implémentation, l'entraînement et l'analyse comparative de **trois modèles génératifs profonds** développés avec **PyTorch** dans le cadre du Lab 4 :
+[Expérience 1 : MNIST (AE vs VAE)](#expérience-1--mnist--auto-encodeur-vs-vae) •
+[Expérience 2 : Abstract Art (DCGAN)](#expérience-2--abstract-art--dcgan) •
+[Comparatif](#synthèse-comparative) •
+[Arborescence](#arborescence-du-projet)
 
-- **ConvAutoEncoder (AE)** sur **MNIST** (`28×28`, niveaux de gris) — Compression et reconstruction déterministe (`BCE Test = 135.26`).
-- **ConvVAE (Variational Auto-Encoder)** sur **MNIST** (`28×28`, niveaux de gris) — Régularisation probabiliste de l'espace latent (`BCE Test = 137.23`, `KL = 6.83`).
-- **DCGAN (Deep Convolutional GAN)** sur **Abstract Art Gallery** (`64×64`, RGB) — Synthèse d'œuvres abstraites sur `80` époques (`Loss_G : 11.26 → 4.09`, `KL RGB moy. = 0.2469`).
-
-> **Accès rapide :** [1. AE & VAE (MNIST)](#1-auto-encoder-et-variational-auto-encoder-sur-mnist) · [2. DCGAN (Abstract Art)](#2-dcgan-sur-abstract-art-gallery) · [3. Bilan comparatif](#3-bilan-comparatif--ae-vs-vae-vs-dcgan) · [4. Retour d'expérience](#4-retour-dexpérience) · [5. Installation & Arborescence](#5-arborescence-et-reproduction)
+</div>
 
 ---
 
-## 1. Auto-Encoder et Variational Auto-Encoder sur MNIST
+## Vue d'ensemble des expériences
 
-- **Jeu de données :** [MNIST](https://www.kaggle.com/datasets/hojjatk/mnist-dataset) — `50 000` images d'entraînement, `10 000` de validation et `10 000` de test (`28×28`, normalisées sur `[0, 1]`).
-- **Notebook :** [`notebooks/Part1_AE_VAE_MNIST.ipynb`](notebooks/Part1_AE_VAE_MNIST.ipynb)
-- **Implémentation :** [`src/ae_vae_models.py`](src/ae_vae_models.py)
+| # | Modèle | Jeu de données | Notebook | Code source | Résultat principal |
+| :-: | :--- | :--- | :--- | :--- | :--- |
+| **01** | **ConvAutoEncoder** | MNIST (`28×28`, gris) | [`01_mnist_ae_vs_vae.ipynb`](experiments/01_mnist_ae_vs_vae.ipynb) | [`mnist_autoencoders.py`](models/mnist_autoencoders.py) | `BCE Test = 135.26` |
+| **01** | **ConvVAE** | MNIST (`28×28`, gris) | [`01_mnist_ae_vs_vae.ipynb`](experiments/01_mnist_ae_vs_vae.ipynb) | [`mnist_autoencoders.py`](models/mnist_autoencoders.py) | `BCE Test = 137.23` · `KL = 6.83` |
+| **02** | **DCGAN** | Abstract Art (`64×64`, RGB) | [`02_abstract_art_dcgan.ipynb`](experiments/02_abstract_art_dcgan.ipynb) | [`art_dcgan.py`](models/art_dcgan.py) | `80 époques` · `KL RGB moy. = 0.2469` |
 
-### Architecture et configuration
+---
 
-Afin d'obtenir une comparaison rigoureuse, l'AE et le VAE reposent sur le même squelette convolutif (`Conv2d` + `BatchNorm2d` + `ReLU` vers un espace latent 2D, puis `ConvTranspose2d` + `Sigmoid`) :
+## Expérience 1 — MNIST : Auto-Encodeur vs VAE
 
-| Hyperparamètre | ConvAutoEncoder (AE) | ConvVAE (VAE) |
-| :--- | :---: | :---: |
-| Paramètres entraînables | `1 648 131` | `1 648 645` |
-| Dimension latente (`latent_dim`) | `2` | `2` |
-| Taille de batch / Époques | `128` / `25` | `128` / `25` |
-| Optimiseur | `Adam (lr=1e-3, weight_decay=1e-5)` | `Adam (lr=1e-3, weight_decay=1e-5)` |
-| Fonction objectif | `BCE` moyenne par image | `BCE + 1.0 × KL Divergence` |
+Objectif : comparer la compression déterministe (**ConvAutoEncoder**) et la modélisation probabiliste (**ConvVAE**) sur **MNIST** (`50 000` train / `10 000` val / `10 000` test, `28×28` normalisé sur `[0, 1]`).
 
-### Évaluation quantitative (jeu de test — 10 000 images)
+<details>
+<summary><strong>Détails d'architecture & métriques de test (10 000 images)</strong></summary>
 
-| Architecture | Val Loss (Ép. 25) | Test BCE (Recon.) | Test KL | Test Total Loss |
-| :--- | :---: | :---: | :---: | :---: |
-| **ConvAutoEncoder** | `136.08` | **`135.26`** | — | `135.26` |
-| **ConvVAE** | `144.53` *(BCE: `137.69`, KL: `6.84`)* | `137.23` | **`6.83`** | `144.07` |
+Les deux réseaux partagent le même encodeur/décodeur convolutif (`Conv2d` + `BatchNorm2d` + `ReLU` → goulot `latent_dim = 2` → `ConvTranspose2d` + `Sigmoid`), entraîné pendant `25` époques (`batch_size = 128`, `Adam lr=1e-3, wd=1e-5`).
 
-### Convergence et qualité des reconstructions
+| Modèle | Paramètres | Val Loss (Ép. 25) | Test BCE | Test KL | Test Total |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| **ConvAutoEncoder** | `1 648 131` | `136.08` | **`135.26`** | — | `135.26` |
+| **ConvVAE** | `1 648 645` | `144.53` | `137.23` | **`6.83`** | `144.07` |
 
-<p align="center">
-  <img src="results/part1_ae_vae/ae_vae_loss_curves.png" alt="Courbes d'entraînement AE et VAE" width="90%"/>
-</p>
-<p align="center"><em>Évolution des pertes sur 25 époques : convergence régulière sans surapprentissage, avec une KL divergence du VAE stabilisée autour de <code>6.8</code>.</em></p>
+</details>
 
-<p align="center">
-  <img src="results/part1_ae_vae/ae_vae_reconstructions.png" alt="Reconstructions AE vs VAE" width="90%"/>
-</p>
-<p align="center"><em>Comparaison visuelle des reconstructions à partir d'un goulot d'étranglement de dimension 2 (l'AE conserve un léger avantage de <code>1.97</code> en BCE).</em></p>
+### Courbes d'entraînement & Reconstructions
 
-### Structuration de l'espace latent et génération
-
-<p align="center">
-  <img src="results/part1_ae_vae/latent_space_comparison.png" alt="Espace latent AE vs VAE" width="90%"/>
-</p>
-<p align="center"><em>Projection 2D de l'espace latent : l'AE (à gauche) s'étale sans contrainte et crée des discontinuités, alors que le VAE (à droite) concentre les classes autour de <code>(0, 0)</code> selon une loi normale centrée réduite.</em></p>
-
-| Exploration du manifold 2D (`[-2.5, 2.5]²`) | Échantillons générés ($z \sim \mathcal{N}(0, I)$) |
+| Courbes de perte (25 époques) | Reconstructions AE vs VAE |
 | :---: | :---: |
-| ![Manifold 2D VAE](results/part1_ae_vae/vae_latent_manifold.png) | ![Chiffres générés VAE](results/part1_ae_vae/vae_generated_samples.png) |
+| ![Loss curves](outputs/mnist_ae_vae/loss_curves.png) | ![Reconstructions](outputs/mnist_ae_vae/reconstructions.png) |
 
-**Analyse (Partie 1) :**
-- L'**Auto-Encoder** excelle en compression pure (`135.26` BCE), mais ne permet pas d'échantillonner de nouvelles images de manière fiable à cause des zones vides de son espace latent.
-- Le **VAE** sacrifie à peine `1.97` de BCE pour gagner un espace latent continu et structuré grâce au terme de **KL Divergence**, rendant possible l'interpolation fluide et la génération directe depuis $\mathcal{N}(0, I)$.
+### Espace latent 2D & Génération
+
+![Espace latent comparé](outputs/mnist_ae_vae/latent_space.png)
+
+| Manifold 2D (`[-2.5, 2.5]²`) | Échantillons $z \sim \mathcal{N}(0, I)$ |
+| :---: | :---: |
+| ![Manifold VAE](outputs/mnist_ae_vae/vae_manifold.png) | ![Échantillons VAE](outputs/mnist_ae_vae/vae_samples.png) |
+
+> **Constat :** L'AE obtient une reconstruction légèrement plus fine (`135.26` vs `137.23` BCE), mais son espace latent non régularisé comporte des discontinuités. Grâce au terme **KL Divergence** (`6.83`), le VAE organise les classes de façon continue autour de $\mathcal{N}(0, I)$ et permet de générer des chiffres cohérents par simple échantillonnage.
 
 ---
 
-## 2. DCGAN sur Abstract Art Gallery
+## Expérience 2 — Abstract Art : DCGAN
 
-- **Jeu de données :** [Abstract Art Gallery](https://www.kaggle.com/datasets/bryanb/abstract-art-gallery) — `2 872` peintures abstraites RGB redimensionnées en `64×64`, augmentées par retournement horizontal aléatoire et normalisées dans `[-1, 1]`.
-- **Notebook :** [`notebooks/Part2_GAN_AbstractArt.ipynb`](notebooks/Part2_GAN_AbstractArt.ipynb)
-- **Implémentation :** [`src/dcgan_models.py`](src/dcgan_models.py)
+Objectif : synthétiser des peintures abstraites en `64×64` RGB à partir du dataset [Abstract Art Gallery](https://www.kaggle.com/datasets/bryanb/abstract-art-gallery) (`2 872` images, retournement horizontal aléatoire, normalisation `[-1, 1]`).
 
-### Configuration du DCGAN
+<details>
+<summary><strong>Hyperparamètres & suivi des métriques (80 époques)</strong></summary>
 
-- **Générateur (`Generator`)** : `3 576 704` paramètres — vecteur latent `z (100)` projeté via 5 blocs `ConvTranspose2d` + `BatchNorm2d` + `ReLU`, terminés par `Tanh` (`3×64×64`).
-- **Discriminateur (`Discriminator`)** : `2 765 568` paramètres — 5 blocs `Conv2d` + `BatchNorm2d` + `LeakyReLU(0.2)` produisant un logit scalaire.
-- **Initialisation & Stabilisation** : poids initialisés selon $\mathcal{N}(0, 0.02)$ (Conv) et $\mathcal{N}(1, 0.02)$ (BatchNorm), fonction de perte `BCEWithLogitsLoss` avec *label smoothing* (`0.9` sur les images réelles).
-- **Optimisation** : `Adam (lr=0.0002, betas=(0.5, 0.999))` sur `80` époques (`batch_size = 64`, `44` itérations/époque).
+- **Generator (`3 576 704` params)** : `z (100)` → 5 blocs `ConvTranspose2d` + `BatchNorm2d` + `ReLU` → `Tanh` (`3×64×64`).
+- **Discriminator (`2 765 568` params)** : `3×64×64` → 5 blocs `Conv2d` + `BatchNorm2d` + `LeakyReLU(0.2)` → logit scalaire.
+- **Stabilisation** : initialisation $\mathcal{N}(0, 0.02)$ / $\mathcal{N}(1, 0.02)$, `BCEWithLogitsLoss`, *label smoothing* (`0.9`), `Adam (lr=0.0002, betas=(0.5, 0.999))`, `batch_size = 64`.
 
-### Métriques au fil de l'entraînement
-
-| Époque | `Loss_D` | `Loss_G` | $D(x)$ *(Réelles)* | $D(G(z))$ *(Générées)* | Divergence JS estimée |
+| Époque | `Loss_D` | `Loss_G` | $D(x)$ | $D(G(z))$ | JS estimée |
 | :---: | :---: | :---: | :---: | :---: | :---: |
 | `01` | `0.9363` | `11.2646` | `0.718` | `0.001` | `0.2250` |
 | `10` | `0.6845` | `4.6964` | `0.781` | `0.034` | `0.3509` |
@@ -106,78 +83,67 @@ Afin d'obtenir une comparaison rigoureuse, l'AE et le VAE reposent sur le même 
 | `60` | `0.7447` | **`3.6529`** | `0.728` | `0.055` | `0.3208` |
 | `80` | `0.6786` | `4.0908` | `0.754` | `0.051` | `0.3538` |
 
-<p align="center">
-  <img src="results/part2_gan/gan_evaluation_curves.png" alt="Courbes d'évaluation DCGAN" width="90%"/>
-</p>
-<p align="center"><em>Dynamique du jeu adversarial : après une baisse initiale rapide de <code>Loss_G</code>, les pertes se stabilisent autour de <code>3.7 – 4.1</code> pour G et <code>0.68 – 0.75</code> pour D.</em></p>
+</details>
 
-### Évolution visuelle et validation chromatique
+### Dynamique d'entraînement & Progression visuelle
 
-<p align="center">
-  <img src="results/part2_gan/gan_training_progression.png" alt="Progression DCGAN" width="90%"/>
-</p>
-<p align="center"><em>Suivi sur un bruit latent fixe de l'époque 1 à l'époque 80 : émergence progressive des textures, contrastes et motifs abstraits.</em></p>
+| Courbes d'évaluation | Progression sur bruit fixe (Ép. 1 → 80) |
+| :---: | :---: |
+| ![Courbes DCGAN](outputs/abstract_art_gan/evaluation_curves.png) | ![Progression DCGAN](outputs/abstract_art_gan/training_progression.png) |
 
-<p align="center">
-  <img src="results/part2_gan/real_vs_generated.png" alt="Originales vs Générées" width="90%"/>
-</p>
-<p align="center"><em>Grille comparative : 64 œuvres originales (gauche) face à 64 créations générées par le DCGAN (droite).</em></p>
+### Validation visuelle & statistique
 
-<p align="center">
-  <img src="results/part2_gan/rgb_distribution_comparison.png" alt="Distributions RGB" width="90%"/>
-</p>
-<p align="center"><em>Alignement statistique des histogrammes R, V et B entre images réelles et générées (<strong>KL Divergence moyenne = <code>0.2469</code></strong>).</em></p>
+| Originales vs Générées (`64` images) | Histogrammes RGB (KL moy. = `0.2469`) |
+| :---: | :---: |
+| ![Real vs Fake](outputs/abstract_art_gan/real_vs_fake.png) | ![Histogrammes RGB](outputs/abstract_art_gan/rgb_histograms.png) |
 
-**Analyse (Partie 2) :**
-- **Absence de mode collapse** : la combinaison de l'initialisation DCGAN, des `LeakyReLU`, d'`Adam` ($\beta_1 = 0.5$) et du *label smoothing* assure une bonne diversité des palettes générées sur les 80 époques.
-- **Rapport de force G / D** : le Discriminateur garde un léger avantage ($D(x) \approx 0.75$ vs $D(G(z)) \approx 0.05$), comportement courant sur un corpus limité (`2 872` images très variées). L'ajout de *DiffAugment* ou d'une formulation **WGAN-GP** constituerait une suite logique.
+> **Constat :** L'entraînement reste stable sur les `80` époques sans *mode collapse*, produisant une palette chromatique proche du corpus original (`KL RGB = 0.2469`). Le Discriminateur demeure légèrement dominant ($D(x) \approx 0.75$, $D(G(z)) \approx 0.05$), ce qui pourrait être amélioré via *DiffAugment* ou **WGAN-GP**.
 
 ---
 
-## 3. Bilan comparatif : AE vs VAE vs GAN
+## Synthèse comparative
 
-| Dimension | ConvAutoEncoder | ConvVAE | DCGAN |
+| Critère | ConvAutoEncoder | ConvVAE | DCGAN |
 | :--- | :--- | :--- | :--- |
-| **Mécanisme** | Encodage-décodage déterministe | Encodage probabiliste + régularisation KL | Compétition adversariale Générateur / Discriminateur |
-| **Stabilité** | Élevée | Élevée | Dépendante du réglage des hyperparamètres |
-| **Espace latent** | Non contraint, discontinu | Continu et centré ($\mathcal{N}(0, I)$) | Continu, sans encodeur inverse natif |
-| **Qualité générative** | Limitée | Cohérente mais légèrement lissée | Riche en textures et diversité visuelle |
-| **Domaines adaptés** | Réduction de dimension, débruitage | Interpolation latente, génération contrôlée | Synthèse d'images complexes et artistiques |
+| **Approche** | Compression déterministe | Inférence variationnelle + KL | Jeu adversarial G vs D |
+| **Stabilité** | Très élevée | Très élevée | Sensible aux hyperparamètres |
+| **Espace latent** | Discontinu | Continu & structuré ($\mathcal{N}(0, I)$) | Continu (sans encodeur direct) |
+| **Rendu génératif** | Non adapté | Fluide, légèrement lissé | Riche en textures et couleurs |
+
+### Retour d'expérience (Yahya Ahmane)
+
+Ce travail pratique m'a permis d'approfondir quatre volets clés du Deep Learning génératif sous **PyTorch** :
+- **Structuration modulaire** : factorisation des blocs convolutifs et séparation nette entre architectures (`models/`), notebooks d'expérimentation (`experiments/`) et sorties graphiques (`outputs/`).
+- **Rôle de la régularisation KL** : l'observation directe des projections 2D montre pourquoi le *reparameterization trick* transforme un compresseur en véritable générateur.
+- **Équilibre adversarial** : le pilotage simultané de `Loss_G`, `Loss_D`, $D(x)$ et $D(G(z))$ est indispensable pour diagnostiquer la convergence d'un GAN.
+- **Évaluation multi-critères** : l'association d'inspections visuelles et de métriques quantitatives (BCE, KL, JS estimée, distributions RGB) permet une analyse rigoureuse.
 
 ---
 
-## 4. Retour d'expérience
-
-La réalisation de ce Lab 4 m'a permis de consolider plusieurs aspects essentiels de l'apprentissage profond génératif avec **PyTorch** :
-1. **Conception modulaire sous PyTorch** : séparation propre des architectures dans `src/`, gestion des `DataLoader` sur GPU (`CUDA`), initialisation ciblée des couches et instrumentation des boucles d'entraînement.
-2. **Intuition géométrique de la KL Divergence** : la confrontation directe des espaces latents 2D de l'AE et du VAE illustre concrètement comment le *reparameterization trick* et la pénalité KL rendent l'espace exploitable pour la génération.
-3. **Pilotage d'un entraînement adversarial** : l'entraînement d'un GAN ne se résume pas à minimiser une courbe de perte ; il impose de suivre conjointement `Loss_G`, `Loss_D`, $D(x)$ et $D(G(z))$ afin d'éviter la divergence ou l'effondrement de modes.
-4. **Évaluation quantitative et qualitative** : croiser l'inspection visuelle (grilles, manifolds) avec des métriques objectives (BCE, KL, JS estimée, comparaison des distributions RGB) permet de juger rigoureusement un modèle génératif.
-
----
-
-## 5. Arborescence et reproduction
+## Arborescence du projet
 
 ```text
 lab4_deep_learning/
-├── README.md                          # Rapport et synthèse des résultats
-├── GUIDE_ETAPES.md                    # Guide méthodologique pas-à-pas
-├── requirements.txt                   # Dépendances Python
-├── notebooks/
-│   ├── Part1_AE_VAE_MNIST.ipynb       # Expériences AE & VAE sur MNIST
-│   └── Part2_GAN_AbstractArt.ipynb    # Expériences DCGAN sur Abstract Art Gallery
-├── src/
+├── README.md
+├── requirements.txt
+├── docs/
+│   └── setup_guide.md                 # Guide pas-à-pas d'exécution et de déploiement
+├── models/
 │   ├── __init__.py
-│   ├── ae_vae_models.py               # ConvAutoEncoder, ConvVAE, vae_loss_function
-│   └── dcgan_models.py                # Generator, Discriminator, weights_init
-└── results/
-    ├── part1_ae_vae/                  # Figures générées (Partie 1)
-    └── part2_gan/                     # Figures générées (Partie 2)
+│   ├── mnist_autoencoders.py          # ConvAutoEncoder, ConvVAE, vae_loss_function
+│   └── art_dcgan.py                   # Generator, Discriminator, weights_init
+├── experiments/
+│   ├── 01_mnist_ae_vs_vae.ipynb       # Expérience 1 : AE & VAE sur MNIST
+│   └── 02_abstract_art_dcgan.ipynb    # Expérience 2 : DCGAN sur Abstract Art Gallery
+└── outputs/
+    ├── mnist_ae_vae/                  # Figures générées (Expérience 1)
+    └── abstract_art_gan/              # Figures générées (Expérience 2)
 ```
 
-Pour installer les dépendances et lancer les notebooks localement :
+### Exécution locale
+
 ```bash
 pip install -r requirements.txt
-jupyter notebook notebooks/
+jupyter notebook experiments/
 ```
-*(Les notebooks peuvent également être exécutés directement sur Google Colab ou Kaggle avec accélération GPU.)*
+*(Pour l'exécution sur Google Colab ou Kaggle avec GPU, consultez [`docs/setup_guide.md`](docs/setup_guide.md).)*

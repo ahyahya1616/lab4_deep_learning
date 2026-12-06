@@ -24,7 +24,7 @@ Ce guide détaille **toutes les étapes exactes** à suivre depuis la création 
    - **Repository name** : par exemple `LSI-DeepLearning-Lab4-AE-VAE-GAN` (ou `atelier4-deep-learning`).
    - **Description** : `Lab 4 Deep Learning (Cycle d'Ingénieur LSI) - Auto-Encoder, Variational Auto-Encoder (MNIST) & DCGAN (Abstract Art Gallery) with PyTorch`.
    - **Visibility** : **Public** (pour que le professeur puisse le consulter facilement).
-   - **IMPORTANT** : Ne cochez **NI** *Add a README file*, **NI** *Add .gitignore*, **NI** *Choose a license* (car nous avons déjà créé ces fichiers localement dans `atelier4/`).
+   - **IMPORTANT** : Ne cochez **NI** *Add a README file*, **NI** *Add .gitignore*, **NI** *Choose a license* (car nous avons déjà créé ces fichiers localement dans `lab4_deep_learning/`).
 4. Cliquez sur **Create repository**.
 5. Copiez l'URL HTTPS (ou SSH) du dépôt qui s'affiche, par exemple :
    `https://github.com/ahyahya1616/lab4_deep_learning.git`
@@ -65,19 +65,19 @@ git push -u origin main
 
 ## Étape 3 : Exécuter la Partie 1 (AE & VAE sur MNIST) sur Kaggle ou Google Colab
 
-Le notebook `notebooks/Part1_AE_VAE_MNIST.ipynb` télécharge MNIST automatiquement. Vous pouvez l'exécuter sur **Google Colab** ou **Kaggle** (temps d'exécution : ~2–3 minutes sur GPU).
+Le notebook `experiments/01_mnist_ae_vs_vae.ipynb` télécharge MNIST automatiquement. Vous pouvez l'exécuter sur **Google Colab** ou **Kaggle** (temps d'exécution : ~2–3 minutes sur GPU).
 
 ### Option A — Sur Google Colab (très rapide pour MNIST)
 1. Allez sur [https://colab.research.google.com](https://colab.research.google.com).
-2. Cliquez sur **File → Upload notebook** et importez `notebooks/Part1_AE_VAE_MNIST.ipynb`.
+2. Cliquez sur **File → Upload notebook** et importez `experiments/01_mnist_ae_vs_vae.ipynb`.
 3. Activez le GPU : **Runtime → Change runtime type → Hardware accelerator → T4 GPU → Save**.
 4. Lancez tout le notebook : **Runtime → Run all** (`Ctrl+F9`).
 5. Attendez la fin de l'exécution et **notez les métriques finales** affichées dans la cellule `Résultats sur le Test Set` (Reconstruction BCE de l'AE, Total Loss / Recon BCE / KL du VAE).
 6. Téléchargez les images générées :
-   - Ouvrez le panneau Fichiers (icône dossier à gauche) → `results/part1_ae_vae/`.
+   - Ouvrez le panneau Fichiers (icône dossier à gauche) → `outputs/mnist_ae_vae/`.
    - Vous pouvez aussi exécuter dans une cellule temporaire :
      ```python
-     !zip -r part1_results.zip results/part1_ae_vae
+     !zip -r part1_results.zip outputs/mnist_ae_vae
      from google.colab import files
      files.download("part1_results.zip")
      ```
@@ -85,20 +85,20 @@ Le notebook `notebooks/Part1_AE_VAE_MNIST.ipynb` télécharge MNIST automatiquem
 
 ### Option B — Sur Kaggle
 1. Allez sur [https://www.kaggle.com/code](https://www.kaggle.com/code) → **New Notebook**.
-2. **File → Import Notebook** → importez `notebooks/Part1_AE_VAE_MNIST.ipynb`.
+2. **File → Import Notebook** → importez `experiments/01_mnist_ae_vs_vae.ipynb`.
 3. Dans le panneau de droite (**Session options**) :
    - **Accelerator** : `GPU T4 x2` ou `GPU P100`.
    - **Internet** : **ON** (nécessaire pour télécharger MNIST via `torchvision`).
 4. Cliquez sur **Run All**.
-5. À la fin, téléchargez les 5 images depuis `/kaggle/working/results/part1_ae_vae/` (ou zippez-les) et faites **File → Download Notebook**.
+5. À la fin, téléchargez les 5 images depuis `/kaggle/working/outputs/mnist_ae_vae/` (ou zippez-les) et faites **File → Download Notebook**.
 
 ### Fichiers attendus pour la Partie 1
-Vérifiez que vous obtenez bien ces **5 images** dans `results/part1_ae_vae/` :
-- `ae_vae_loss_curves.png`
-- `ae_vae_reconstructions.png`
-- `vae_generated_samples.png`
-- `latent_space_comparison.png`
-- `vae_latent_manifold.png`
+Vérifiez que vous obtenez bien ces **5 images** dans `outputs/mnist_ae_vae/` :
+- `loss_curves.png`
+- `reconstructions.png`
+- `vae_samples.png`
+- `latent_space.png`
+- `vae_manifold.png`
 
 ---
 
@@ -108,7 +108,7 @@ Vérifiez que vous obtenez bien ces **5 images** dans `results/part1_ae_vae/` :
 
 ### Option A — Sur Kaggle (Recommandé)
 1. Allez sur [https://www.kaggle.com/code](https://www.kaggle.com/code) → **New Notebook**.
-2. **File → Import Notebook** → importez `notebooks/Part2_GAN_AbstractArt.ipynb`.
+2. **File → Import Notebook** → importez `experiments/02_abstract_art_dcgan.ipynb`.
 3. **Ajoutez le dataset** :
    - Dans le panneau de droite (**Input**), cliquez sur **+ Add Input**.
    - Recherchez **`abstract-art-gallery`** (auteur : `bryanb`, URL : `kaggle.com/datasets/bryanb/abstract-art-gallery`).
@@ -117,14 +117,14 @@ Vérifiez que vous obtenez bien ces **5 images** dans `results/part1_ae_vae/` :
    - Dans **Session options → Accelerator**, sélectionnez **`GPU T4 x2`** ou **`GPU P100`**.
 5. Cliquez sur **Run All** et laissez l'entraînement tourner (environ 5 à 10 minutes pour 80 époques sur GPU).
    - *Astuce* : Si vous voulez des images encore plus détaillées et avez du temps, vous pouvez passer `"epochs": 100` dans `CONFIG`. Si vous voulez un test rapide d'abord, testez `"epochs": 50`.
-6. À la fin, téléchargez les images générées depuis `/kaggle/working/results/part2_gan/` :
+6. À la fin, téléchargez les images générées depuis `/kaggle/working/outputs/abstract_art_gan/` :
    ```python
-   !zip -r part2_results.zip results/part2_gan
+   !zip -r part2_results.zip outputs/abstract_art_gan
    ```
    Puis téléchargez `part2_results.zip` depuis l'onglet Output à droite, et téléchargez le notebook exécuté (**File → Download Notebook**).
 
 ### Option B — Sur Google Colab
-1. Importez `notebooks/Part2_GAN_AbstractArt.ipynb` sur Google Colab et activez le **T4 GPU**.
+1. Importez `experiments/02_abstract_art_dcgan.ipynb` sur Google Colab et activez le **T4 GPU**.
 2. Dans la **cellule 2** (chargement du dataset), **décommentez** les 4 lignes `kagglehub` :
    ```python
    !pip install -q kagglehub
@@ -133,15 +133,15 @@ Vérifiez que vous obtenez bien ces **5 images** dans `results/part1_ae_vae/` :
    print("Dataset téléchargé dans :", DATA_ROOT)
    ```
 3. Lancez **Runtime → Run all**.
-4. Téléchargez `results/part2_gan/` (zippé) et le notebook exécuté (`.ipynb`).
+4. Téléchargez `outputs/abstract_art_gan/` (zippé) et le notebook exécuté (`.ipynb`).
 
 ### Fichiers attendus pour la Partie 2
-Vérifiez que vous obtenez bien ces **5 images** dans `results/part2_gan/` :
-- `real_samples.png`
-- `gan_evaluation_curves.png`
-- `gan_training_progression.png`
-- `real_vs_generated.png`
-- `rgb_distribution_comparison.png`
+Vérifiez que vous obtenez bien ces **5 images** dans `outputs/abstract_art_gan/` :
+- `dataset_samples.png`
+- `evaluation_curves.png`
+- `training_progression.png`
+- `real_vs_fake.png`
+- `rgb_histograms.png`
 
 ---
 
@@ -149,31 +149,31 @@ Vérifiez que vous obtenez bien ces **5 images** dans `results/part2_gan/` :
 
 Une fois les téléchargements effectués depuis Kaggle/Colab :
 
-1. **Remplacez les 2 notebooks** dans `atelier4/notebooks/` par les versions **exécutées** (qui contiennent toutes les sorties texte et les graphiques déjà affichés) :
-   - `atelier4/notebooks/Part1_AE_VAE_MNIST.ipynb`
-   - `atelier4/notebooks/Part2_GAN_AbstractArt.ipynb`
+1. **Remplacez les 2 notebooks** dans `lab4_deep_learning/notebooks/` par les versions **exécutées** (qui contiennent toutes les sorties texte et les graphiques déjà affichés) :
+   - `lab4_deep_learning/experiments/01_mnist_ae_vs_vae.ipynb`
+   - `lab4_deep_learning/experiments/02_abstract_art_dcgan.ipynb`
 2. **Décompressez les images** dans les dossiers correspondants :
-   - Les 5 PNG de la Partie 1 dans `atelier4/results/part1_ae_vae/`
-   - Les 5 PNG de la Partie 2 dans `atelier4/results/part2_gan/`
+   - Les 5 PNG de la Partie 1 dans `lab4_deep_learning/outputs/mnist_ae_vae/`
+   - Les 5 PNG de la Partie 2 dans `lab4_deep_learning/outputs/abstract_art_gan/`
 
 Vérifiez depuis le terminal :
 ```bash
-ls -la results/part1_ae_vae/
-ls -la results/part2_gan/
+ls -la outputs/mnist_ae_vae/
+ls -la outputs/abstract_art_gan/
 ```
 
 ---
 
 ## Étape 6 : Finaliser le `README.md` (rapport + chiffres + synthèse)
 
-Ouvrez `atelier4/README.md` et mettez à jour les éléments suivants :
+Ouvrez `lab4_deep_learning/README.md` et mettez à jour les éléments suivants :
 
 1. **Votre nom et prénom** en haut du fichier (`**Étudiant :** ...`).
 2. **Le tableau des résultats quantitatifs (Partie 1)** : remplacez les `TODO` par les valeurs exactes affichées sur le Test Set MNIST (`AE Recon BCE`, `VAE Recon BCE`, `VAE KL`, `VAE Total Loss`).
 3. **Vérifiez les conclusions (Partie 1 & Partie 2)** : ajustez-les légèrement si vous observez un détail particulier sur vos courbes (ex. valeur exacte de la KL divergence RGB obtenue en Partie 2, époque à laquelle les formes abstraites deviennent nettes, etc.).
 4. **Relisez et personnalisez la « Synthèse personnelle des apprentissages »** (exigée explicitement par le professeur dans `Atelier4.md`).
 
-> **Optionnel** : Vous pouvez supprimer `GUIDE_ETAPES.md` avant le push final si vous ne souhaitez pas qu'il apparaisse sur le dépôt GitHub rendu au professeur (ou l'ajouter dans `.gitignore`).
+> **Optionnel** : Vous pouvez supprimer `docs/setup_guide.md` avant le push final si vous ne souhaitez pas qu'il apparaisse sur le dépôt GitHub rendu au professeur (ou l'ajouter dans `.gitignore`).
 
 ---
 
@@ -188,7 +188,7 @@ cd /home/yahya-ahmane/deep_learning/lab4
 git status
 
 # Ajouter les fichiers
-git add README.md notebooks/ results/
+git add README.md experiments/ outputs/
 
 # Créer le commit final
 git commit -m "Add trained notebooks, evaluation plots, and complete Lab 4 report"
